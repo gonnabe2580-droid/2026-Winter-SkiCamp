@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 공현진 동계스포츠 체험학습(스키캠프)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- HTML2Canvas for Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes busMove {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(8px); }
+      100% { transform: translateX(0px); }
+    }
+    .animate-bus {
+      display: inline-block;
+      animation: busMove 1.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- 헤더 영역 -->
+  <header class="bg-gradient-to-r from-cyan-600 via-sky-700 to-indigo-900 text-white shadow-lg relative overflow-hidden">
+    <div class="absolute -right-8 -bottom-8 opacity-10 text-9xl pointer-events-none">
+      <i class="fa-solid fa-person-skiing"></i>
+    </div>
+    <div class="max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8 relative z-10">
+      <div class="flex flex-wrap items-center gap-2 text-cyan-200 text-sm font-semibold mb-2">
+        <span class="bg-cyan-500/30 px-2.5 py-0.5 rounded-full border border-cyan-300/30"><i class="fa-solid fa-school mr-1"></i>공현진초등학교</span>
+        <span>•</span>
+        <span><i class="fa-regular fa-calendar-days mr-1"></i>2026. 12. 15 (화) ~ 12. 16 (수)</span>
+        <span>•</span>
+        <span><i class="fa-solid fa-mountain mr-1"></i>알펜시아 스키장</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+        2026 동계스포츠 체험학습 <span class="text-cyan-300 text-xl sm:text-2xl font-bold">(스키캠프)</span>
+      </h1>
+      <p class="mt-2 text-sky-100 text-sm sm:text-base max-w-2xl">
+        스키캠프 세부 일정, 숙소 방 배정(방장 및 인원), 상·중·하 스키 강습 조 편성을 한눈에 확인하세요.
+      </p>
+
+      <!-- 네비게이션 메인 탭 (1. 일정 / 2. 방배정 / 3. 상중하 배치) -->
+      <div class="mt-6 flex bg-black/25 p-1.5 rounded-2xl max-w-xl border border-white/20 text-xs sm:text-sm font-bold">
+        <button id="tabBtn-schedule" onclick="switchMainTab('schedule')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-sky-900 shadow-md">
+          <i class="fa-solid fa-clock"></i> 1. 일정
+        </button>
+        <button id="tabBtn-room" onclick="switchMainTab('room')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white">
+          <i class="fa-solid fa-bed"></i> 2. 방 배정
+        </button>
+        <button id="tabBtn-group" onclick="switchMainTab('group')" class="flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white">
+          <i class="fa-solid fa-person-skiing"></i> 3. 상중하 배치
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐트 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- ================= 탭 1: 스키캠프 세부 일정 섹션 ================= -->
+    <section id="section-schedule" class="tab-section">
+      <!-- 실시간 진행 상태 배너 -->
+      <div class="bg-slate-900 text-white p-5 rounded-2xl mb-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-3 py-1 rounded-full text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            1박 2일 동계스포츠 체험학습 일정
+          </div>
+          <h2 class="text-xl font-bold">알펜시아 리조트 & 스키장 체험 일정</h2>
+          <p class="text-slate-400 text-xs mt-1" id="realtimeStatusText">체험학습 기간(12.15 ~ 12.16)에 현재 시각에 맞는 일정을 자동으로 안내합니다.</p>
+        </div>
+        <button 
+          onclick="checkCurrentSchedule()" 
+          class="bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-lg shrink-0"
+        >
+          <i class="fa-solid fa-location-dot"></i> 지금 진행 일정 확인
+        </button>
+      </div>
+
+      <!-- 일자 탭 서브 네비게이션 -->
+      <div class="flex border-b border-slate-200 mb-6 gap-2">
+        <button onclick="switchDayTab(1)" id="dayTab-1" class="day-tab-btn border-b-2 border-sky-600 text-sky-600 font-bold px-4 py-2.5 text-sm flex items-center gap-1.5">
+          <i class="fa-regular fa-calendar text-xs"></i> 1일차 (12월 15일 화)
+        </button>
+        <button onclick="switchDayTab(2)" id="dayTab-2" class="day-tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium px-4 py-2.5 text-sm flex items-center gap-1.5">
+          <i class="fa-regular fa-calendar text-xs"></i> 2일차 (12월 16일 수)
+        </button>
+      </div>
+
+      <!-- 일정 타임라인 컨테이너 -->
+      <div id="scheduleTimeline" class="relative border-l-2 border-sky-200 ml-4 sm:ml-6 space-y-5 pb-4"></div>
+
+      <!-- 안전 안내 문구 -->
+      <div class="mt-4 bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+        <span>※학생들의 안전한 체험활동을 위해 세부 일정은 상황과 환경에 맞게 조정될 수 있음.</span>
+      </div>
+    </section>
+
+    <!-- ================= 탭 2: 방 인원 및 방장 + 추가정보 섹션 ================= -->
+    <section id="section-room" class="tab-section hidden">
+      <!-- 통계 뱃지 -->
+      <div class="mb-6 flex flex-wrap gap-2 text-xs sm:text-sm font-medium">
+        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center">
+          <i class="fa-solid fa-door-closed text-sky-500 mr-2"></i>총 5개 객실 (A ~ E방)
+        </div>
+        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center">
+          <i class="fa-solid fa-users text-emerald-500 mr-2"></i>전체 학생 30명 (남 14명 / 여 16명)
+        </div>
+        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex items-center">
+          <i class="fa-solid fa-crown text-amber-500 mr-2"></i>방별 방장 1명 지정
+        </div>
+      </div>
+
+      <!-- 검색 및 필터 파트 -->
+      <div class="bg-white rounded-2xl shadow-md p-4 sm:p-6 mb-6 border border-slate-200/80">
+        <!-- 키워드 검색바 -->
+        <div class="relative mb-4">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </div>
+          <input 
+            type="text" 
+            id="roomSearchInput" 
+            placeholder="학생 이름 또는 방(A~E) 검색 (예: 김호경, 조영민, A방...)" 
+            class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 text-slate-900 text-base rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all shadow-sm"
+            oninput="filterRooms()"
+          >
+          <button 
+            id="clearRoomSearchBtn" 
+            onclick="clearRoomSearch()" 
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+          >
+            <i class="fa-solid fa-circle-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- 태그 필터 영역 -->
+        <div class="space-y-3">
+          <!-- 성별 필터 -->
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="w-16 font-semibold text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-venus-mars text-xs"></i> 성별
+            </span>
+            <div class="flex flex-wrap gap-1.5" id="roomGenderFilterGroup">
+              <button onclick="setRoomFilter('gender', 'ALL')" data-gender="ALL" class="filter-btn active bg-slate-800 text-white px-3 py-1.5 rounded-lg font-medium text-xs transition">전체 (5실)</button>
+              <button onclick="setRoomFilter('gender', 'M')" data-gender="M" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">남학생 (A, B)</button>
+              <button onclick="setRoomFilter('gender', 'F')" data-gender="F" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">여학생 (C, D, E)</button>
+            </div>
+          </div>
+
+          <!-- 방 선택 필터 -->
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <span class="w-16 font-semibold text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-door-open text-xs"></i> 객실
+            </span>
+            <div class="flex flex-wrap gap-1.5" id="roomCodeFilterGroup">
+              <button onclick="setRoomFilter('code', 'ALL')" data-code="ALL" class="filter-btn active bg-slate-800 text-white px-3 py-1.5 rounded-lg font-medium text-xs transition">전체</button>
+              <button onclick="setRoomFilter('code', 'A')" data-code="A" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">A방</button>
+              <button onclick="setRoomFilter('code', 'B')" data-code="B" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">B방</button>
+              <button onclick="setRoomFilter('code', 'C')" data-code="C" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">C방</button>
+              <button onclick="setRoomFilter('code', 'D')" data-code="D" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">D방</button>
+              <button onclick="setRoomFilter('code', 'E')" data-code="E" class="filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition">E방</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span class="flex items-center gap-1">
+            <i class="fa-solid fa-crown text-amber-500"></i> 왕관 뱃지가 표시된 학생이 각 방의 <b>방장</b>입니다.
+          </span>
+          <button onclick="resetRoomFilters()" class="text-slate-500 hover:text-sky-600 underline font-medium cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1"></i>필터 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 컨트롤 헤더 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+          <span>배정 객실</span>
+          <span id="roomResultCount" class="bg-sky-100 text-sky-800 text-xs px-2.5 py-0.5 rounded-full font-bold">5개 방</span>
+        </div>
+
+        <button 
+          onclick="openModal('roomModal')" 
+          class="self-end sm:self-auto inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm"
+        >
+          <i class="fa-solid fa-table"></i> 방배정 전체 표 보기 / 저장
+        </button>
+      </div>
+
+      <!-- 방 카드 컨테이너 -->
+      <div id="roomsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- 검색 결과 없을 때 -->
+      <div id="noRoomResults" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center my-6">
+        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400 text-2xl">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3 class="text-slate-700 font-bold text-lg mb-1">검색 결과가 없습니다</h3>
+        <p class="text-slate-500 text-sm mb-4">입력하신 이름에 해당하는 방 배정 정보가 없습니다.</p>
+        <button onclick="resetRoomFilters()" class="bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded-lg hover:bg-sky-700 transition">
+          전체 객실 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 탭 3: 스키 상·중·하 그룹 배치 섹션 ================= -->
+    <section id="section-group" class="tab-section hidden">
+      <!-- 상단 안내 & 검색 -->
+      <div class="bg-white rounded-2xl shadow-md p-4 sm:p-6 mb-6 border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-person-skiing text-sky-600"></i> 스키 강습 조 편성 (상 · 중 · 하)
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">학생 이름을 검색하여 본인이 속한 강습 그룹(상/중/하)을 확인하세요.</p>
+          </div>
+          <button 
+            onclick="openModal('groupModal')" 
+            class="self-start sm:self-auto inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm shrink-0"
+          >
+            <i class="fa-solid fa-table"></i> 조 편성표 보기 / 저장
+          </button>
+        </div>
+
+        <!-- 검색바 -->
+        <div class="relative mb-4">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-lg"></i>
+          </div>
+          <input 
+            type="text" 
+            id="groupSearchInput" 
+            placeholder="학생 이름 검색 (예: 이서준, 유지은, 김소윤...)" 
+            class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-300 text-slate-900 text-base rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all shadow-sm"
+            oninput="renderGroups()"
+          >
+          <button 
+            id="clearGroupSearchBtn" 
+            onclick="clearGroupSearch()" 
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+          >
+            <i class="fa-solid fa-circle-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- 그룹 필터 버튼 -->
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="w-14 font-semibold text-slate-500 flex items-center gap-1">
+            <i class="fa-solid fa-layer-group text-xs"></i> 그룹
+          </span>
+          <div class="flex flex-wrap gap-1.5" id="skillGroupFilter">
+            <button onclick="setSkillFilter('ALL')" data-skill="ALL" class="skill-btn active bg-slate-800 text-white px-3.5 py-1.5 rounded-lg font-medium text-xs transition">전체 (30명)</button>
+            <button onclick="setSkillFilter('상')" data-skill="상" class="skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition">상 그룹 (9명)</button>
+            <button onclick="setSkillFilter('중')" data-skill="중" class="skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition">중 그룹 (10명)</button>
+            <button onclick="setSkillFilter('하')" data-skill="하" class="skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition">하 그룹 (11명)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 그룹 카드 리스트 -->
+      <div id="groupsContainer" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- 하단 풋터 -->
+  <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 mt-12 text-xs">
+    <div class="max-w-5xl mx-auto px-4 text-center sm:text-left sm:flex sm:justify-between sm:items-center space-y-4 sm:space-y-0">
+      <div>
+        <p class="font-bold text-slate-200 mb-1">2026 공현진 동계스포츠 체험학습 (스키캠프)</p>
+        <p class="text-slate-400">일시: 2026년 12월 15일(화) ~ 12월 16일(수) | 장소: 알펜시아 스키장</p>
+      </div>
+      <div class="text-slate-400">
+        <span>※학생들의 안전한 체험활동을 위해 세부 일정은 상황과 환경에 맞게 조정될 수 있음.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 모달 1: 방배정 전체 표 모달 -->
+  <div id="roomModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-800 text-white flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-bed text-cyan-400"></i>
+            스키캠프 객실 배정표 (A ~ E방)
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">방별 평형, 학년 구성, 인원 및 방장 안내</p>
+        </div>
+        <button onclick="closeModal('roomModal')" class="text-slate-400 hover:text-white p-2 rounded-lg text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow bg-slate-50" id="roomCaptureArea">
+        <div class="text-center mb-5 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">2026 공현진 동계스포츠 체험학습 방배정</h3>
+          <p class="text-xs text-slate-500">공현진초등학교 | 2026.12.15 ~ 12.16 | 알펜시아 리조트</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-slate-200 border-b border-slate-300 text-slate-800 font-bold">
+                <th class="p-3 border-r border-slate-300 w-16">방</th>
+                <th class="p-3 border-r border-slate-300 w-28">평형</th>
+                <th class="p-3 border-r border-slate-300 w-48">배정 구성</th>
+                <th class="p-3 border-r border-slate-300 w-16">인원</th>
+                <th class="p-3">배정 명단 (방장 표시)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-300">
+              <tr>
+                <td class="p-3 font-extrabold text-blue-700 bg-blue-50/50 border-r border-slate-300">A방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">남학생 3학년 1명 +<br>4학년 4명 + 5학년 2명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">7명</td>
+                <td class="p-3 text-left leading-relaxed">장건호, <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">김호경(방장)</span>, 이건, 손이도, 정세민, 최윤, 김건우</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-blue-700 bg-blue-50/50 border-r border-slate-300">B방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">남학생 5학년 3명 +<br>6학년 4명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">7명</td>
+                <td class="p-3 text-left leading-relaxed">이서준, 이서찬, 김민건, 이수민, 장성호, <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">조영민(방장)</span>, 최한결</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-pink-700 bg-pink-50/50 border-r border-slate-300">C방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">여학생 4학년 6명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">6명</td>
+                <td class="p-3 text-left leading-relaxed">김소윤, 남혜준, 박지안, 이승빈, 이지민, <span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">최한별(방장)</span></td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-pink-700 bg-pink-50/50 border-r border-slate-300">D방</td>
+                <td class="p-3 border-r border-slate-300">33평형<br><span class="text-xs text-slate-500">(7인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">여학생 6학년 7명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">7명</td>
+                <td class="p-3 text-left leading-relaxed"><span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">이채원(방장)</span>, 남서현, 손율, 전수빈, 유하은, 이나윤, 임서진</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-extrabold text-pink-700 bg-pink-50/50 border-r border-slate-300">E방</td>
+                <td class="p-3 border-r border-slate-300">22평형<br><span class="text-xs text-slate-500">(5인기준)</span></td>
+                <td class="p-3 border-r border-slate-300 text-xs">여학생 5학년 3명</td>
+                <td class="p-3 border-r border-slate-300 font-bold">3명</td>
+                <td class="p-3 text-left leading-relaxed"><span class="font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">김차윤(방장)</span>, 유채은, 유지은</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-between items-center">
+        <p class="text-xs text-slate-500">
+          <i class="fa-solid fa-mobile-screen mr-1"></i> 이미지로 저장하여 공유할 수 있습니다.
+        </p>
+        <div class="flex space-x-2">
+          <button 
+            onclick="downloadCapture('roomCaptureArea', '공현진초_스키캠프_방배정표.png')" 
+            class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm"
+          >
+            <i class="fa-solid fa-download"></i> 이미지로 저장
+          </button>
+          <button 
+            onclick="closeModal('roomModal')" 
+            class="bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg transition"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 상중하 그룹 전체 표 모달 -->
+  <div id="groupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-800 text-white flex justify-between items-center">
+        <div>
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i class="fa-solid fa-person-skiing text-cyan-400"></i>
+            스키 강습 그룹 배치표 (상 · 중 · 하)
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">그룹별 인원 및 학생 명단</p>
+        </div>
+        <button onclick="closeModal('groupModal')" class="text-slate-400 hover:text-white p-2 rounded-lg text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar flex-grow bg-slate-50" id="groupCaptureArea">
+        <div class="text-center mb-5 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">2026 공현진 스키캠프 강습 그룹 배치</h3>
+          <p class="text-xs text-slate-500">공현진초등학교 | 총 30명 (상 9명 / 중 10명 / 하 11명)</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-xs">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead>
+              <tr class="bg-sky-900 text-white font-bold">
+                <th class="p-3 border-r border-sky-800 w-24">그룹</th>
+                <th class="p-3 border-r border-sky-800 w-20">인원</th>
+                <th class="p-3">학생 명단</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-300">
+              <tr>
+                <td class="p-4 font-extrabold text-sky-700 bg-sky-50 border-r border-slate-300 text-base">상</td>
+                <td class="p-4 border-r border-slate-300 font-bold">9명</td>
+                <td class="p-4 text-left leading-relaxed font-medium text-slate-800">이서준, 이서찬, 임서진, 최한결, 남서현, 손율, 조영민, 최한별, 남혜준</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-extrabold text-emerald-700 bg-emerald-50 border-r border-slate-300 text-base">중</td>
+                <td class="p-4 border-r border-slate-300 font-bold">10명</td>
+                <td class="p-4 text-left leading-relaxed font-medium text-slate-800">유지은, 장성호, 김건우, 김민건, 최 윤, 전수빈, 이나윤, 유하은, 김차윤, 유채은</td>
+              </tr>
+              <tr>
+                <td class="p-4 font-extrabold text-amber-700 bg-amber-50 border-r border-slate-300 text-base">하</td>
+                <td class="p-4 border-r border-slate-300 font-bold">11명</td>
+                <td class="p-4 text-left leading-relaxed font-medium text-slate-800">장건호, 이채원, 이수민, 이지민, 김호경, 김소윤, 손이도, 정세민, 이건, 박지안, 이승빈</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-between items-center">
+        <p class="text-xs text-slate-500">
+          <i class="fa-solid fa-mobile-screen mr-1"></i> 이미지로 저장하여 공유할 수 있습니다.
+        </p>
+        <div class="flex space-x-2">
+          <button 
+            onclick="downloadCapture('groupCaptureArea', '공현진초_스키캠프_상중하배치표.png')" 
+            class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm"
+          >
+            <i class="fa-solid fa-download"></i> 이미지로 저장
+          </button>
+          <button 
+            onclick="closeModal('groupModal')" 
+            class="bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg transition"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 메시지 -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center space-x-2 text-xs">
+    <i class="fa-solid fa-circle-check text-cyan-400 text-base"></i>
+    <span id="toastMsg">알림 메시지</span>
+  </div>
+
+  <script>
+    // 1. 스키캠프 세부 일정 데이터 (1일차: 12/15 화, 2일차: 12/16 수)
+    const scheduleData = {
+      1: [
+        { time: "08:50 - 09:00", start: "08:50", duration: "10분", title: "출발 준비, 인원 점검, 안전교육", note: "학교", icon: "fa-clipboard-check", type: "prep" },
+        { time: "09:00 - 10:30", start: "09:00", duration: "1시간 30분", title: "체험학습 장소로 출발 및 도착, 활동 준비", note: "알펜시아 스키장", icon: "fa-bus", type: "move" },
+        { time: "10:30 - 12:30", start: "10:30", duration: "2시간", title: "장비수령, 안내, 짐 정리, 안전교육", note: "알펜시아", icon: "fa-helmet-safety", type: "prep" },
+        { time: "12:30 - 13:30", start: "12:30", duration: "1시간", title: "점심식사", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "13:30 - 16:30", start: "13:30", duration: "3시간", title: "스키 기본 기능 익히기 및 리프트 활용하기", note: "슬로프", icon: "fa-person-skiing", type: "ski" },
+        { time: "16:30 - 17:30", start: "16:30", duration: "1시간", title: "장비 반납, 숙소 체크인, 옷 갈아입기, 휴식", note: "", icon: "fa-hotel", type: "rest" },
+        { time: "17:30 - 18:30", start: "17:30", duration: "1시간", title: "저녁식사", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "18:30 - 19:00", start: "18:30", duration: "30분", title: "체험활동 내용 정리하기", note: "", icon: "fa-book-open", type: "prep" },
+        { time: "19:00 - 20:00", start: "19:00", duration: "1시간", title: "세안 및 개인 정비", note: "", icon: "fa-shower", type: "rest" },
+        { time: "20:00 - 23:00", start: "20:00", duration: "3시간", title: "자유시간 및 취침", note: "숙소", icon: "fa-bed", type: "rest" }
+      ],
+      2: [
+        { time: "06:00 - 07:00", start: "06:00", duration: "60분", title: "기상, 세안 및 학생 건강 확인", note: "", icon: "fa-sun", type: "prep" },
+        { time: "07:00 - 08:30", start: "07:00", duration: "1시간 30분", title: "아침식사 및 짐정리", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "08:30 - 09:00", start: "08:30", duration: "30분", title: "스키 장비 착용 및 준비", note: "숙소", icon: "fa-helmet-safety", type: "prep" },
+        { time: "09:00 - 12:00", start: "09:00", duration: "3시간", title: "역량에 맞게 코스를 선택하여 스키 타기", note: "슬로프", icon: "fa-person-skiing", type: "ski" },
+        { time: "12:00 - 13:00", start: "12:00", duration: "1시간", title: "점심식사", note: "구내식당", icon: "fa-utensils", type: "meal" },
+        { time: "13:00 - 14:00", start: "13:00", duration: "1시간", title: "장비 반납 및 짐정리", note: "", icon: "fa-suitcase-rolling", type: "prep" },
+        { time: "14:00 - 15:30", start: "14:00", duration: "1시간 30분", title: "학교로 출발 및 도착", note: "학교", icon: "fa-bus", type: "move" }
+      ]
+    };
+
+    // 2. 방 배정 데이터 (A, B, C, D, E)
+    const roomData = [
+      {
+        code: "A",
+        roomName: "A방",
+        roomSize: "33평형 (7인기준)",
+        gender: "M",
+        genderLabel: "남학생",
+        composition: "남학생 3학년 1명 + 4학년 4명 + 5학년 2명",
+        count: 7,
+        leader: "김호경",
+        members: ["장건호", "김호경", "이건", "손이도", "정세민", "최윤", "김건우"],
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-200",
+        accentBorder: "border-t-4 border-t-blue-500"
+      },
+      {
+        code: "B",
+        roomName: "B방",
+        roomSize: "33평형 (7인기준)",
+        gender: "M",
+        genderLabel: "남학생",
+        composition: "남학생 5학년 3명 + 6학년 4명",
+        count: 7,
+        leader: "조영민",
+        members: ["이서준", "이서찬", "김민건", "이수민", "장성호", "조영민", "최한결"],
+        badgeBg: "bg-blue-100 text-blue-800 border-blue-200",
+        accentBorder: "border-t-4 border-t-blue-500"
+      },
+      {
+        code: "C",
+        roomName: "C방",
+        roomSize: "33평형 (7인기준)",
+        gender: "F",
+        genderLabel: "여학생",
+        composition: "여학생 4학년 6명",
+        count: 6,
+        leader: "최한별",
+        members: ["김소윤", "남혜준", "박지안", "이승빈", "이지민", "최한별"],
+        badgeBg: "bg-pink-100 text-pink-800 border-pink-200",
+        accentBorder: "border-t-4 border-t-pink-500"
+      },
+      {
+        code: "D",
+        roomName: "D방",
+        roomSize: "33평형 (7인기준)",
+        gender: "F",
+        genderLabel: "여학생",
+        composition: "여학생 6학년 7명",
+        count: 7,
+        leader: "이채원",
+        members: ["이채원", "남서현", "손율", "전수빈", "유하은", "이나윤", "임서진"],
+        badgeBg: "bg-pink-100 text-pink-800 border-pink-200",
+        accentBorder: "border-t-4 border-t-pink-500"
+      },
+      {
+        code: "E",
+        roomName: "E방",
+        roomSize: "22평형 (5인기준)",
+        gender: "F",
+        genderLabel: "여학생",
+        composition: "여학생 5학년 3명",
+        count: 3,
+        leader: "김차윤",
+        members: ["김차윤", "유채은", "유지은"],
+        badgeBg: "bg-pink-100 text-pink-800 border-pink-200",
+        accentBorder: "border-t-4 border-t-pink-500"
+      }
+    ];
+
+    // 3. 스키 상·중·하 그룹 데이터 (기준 제외, 그룹과 학생 명단만 구성)
+    const skiGroupData = [
+      {
+        level: "상",
+        title: "상 그룹",
+        count: 9,
+        themeBg: "bg-sky-50 border-sky-200",
+        badgeClass: "bg-sky-600 text-white",
+        chipBorder: "border-sky-200 hover:border-sky-400",
+        members: ["이서준", "이서찬", "임서진", "최한결", "남서현", "손율", "조영민", "최한별", "남혜준"]
+      },
+      {
+        level: "중",
+        title: "중 그룹",
+        count: 10,
+        themeBg: "bg-emerald-50 border-emerald-200",
+        badgeClass: "bg-emerald-600 text-white",
+        chipBorder: "border-emerald-200 hover:border-emerald-400",
+        members: ["유지은", "장성호", "김건우", "김민건", "최 윤", "전수빈", "이나윤", "유하은", "김차윤", "유채은"]
+      },
+      {
+        level: "하",
+        title: "하 그룹",
+        count: 11,
+        themeBg: "bg-amber-50 border-amber-200",
+        badgeClass: "bg-amber-600 text-white",
+        chipBorder: "border-amber-200 hover:border-amber-400",
+        members: ["장건호", "이채원", "이수민", "이지민", "김호경", "김소윤", "손이도", "정세민", "이건", "박지안", "이승빈"]
+      }
+    ];
+
+    // 상태 변수
+    let activeMainTab = 'schedule';
+    let activeDayTab = 1;
+    let roomFilters = { gender: 'ALL', code: 'ALL' };
+    let activeSkillFilter = 'ALL';
+
+    // 메인 탭 전환
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+
+      const tabs = ['schedule', 'room', 'group'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tab) {
+          btn.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 bg-white text-sky-900 shadow-md';
+        } else {
+          btn.className = 'flex-1 py-2.5 px-2 sm:px-3 rounded-xl transition flex items-center justify-center gap-1.5 text-sky-100 hover:text-white';
+        }
+      });
+
+      document.getElementById(`section-${tab}`).classList.remove('hidden');
+    }
+
+    // ================= 1. 일정 타임라인 렌더링 =================
+    function switchDayTab(day) {
+      activeDayTab = day;
+      [1, 2].forEach(d => {
+        const btn = document.getElementById(`dayTab-${d}`);
+        if (d === day) {
+          btn.className = 'day-tab-btn border-b-2 border-sky-600 text-sky-600 font-bold px-4 py-2.5 text-sm flex items-center gap-1.5';
+        } else {
+          btn.className = 'day-tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 font-medium px-4 py-2.5 text-sm flex items-center gap-1.5';
+        }
+      });
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const timeline = document.getElementById('scheduleTimeline');
+      const items = scheduleData[activeDayTab] || [];
+
+      timeline.innerHTML = items.map((item, idx) => {
+        let iconBg = "bg-sky-600 text-white";
+        if (item.type === 'meal') iconBg = "bg-amber-500 text-white";
+        else if (item.type === 'move') iconBg = "bg-indigo-600 text-white";
+        else if (item.type === 'ski') iconBg = "bg-cyan-600 text-white";
+        else if (item.type === 'rest') iconBg = "bg-slate-600 text-white";
+
+        const moveAnim = item.type === 'move' ? '<i class="fa-solid fa-bus text-indigo-600 animate-bus ml-1.5"></i>' : '';
+        const noteBadge = item.note
+          ? `<span class="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-location-dot text-sky-500 mr-1"></i>${item.note}</span>`
+          : '';
+
+        return `
+          <div class="relative pl-6 sm:pl-8 schedule-card-item" id="schedule-item-${activeDayTab}-${idx}">
+            <div class="absolute -left-3.5 top-1 w-7 h-7 rounded-full ${iconBg} flex items-center justify-center text-xs shadow-md border-2 border-white">
+              <i class="fa-solid ${item.icon}"></i>
+            </div>
+            
+            <div class="card-box bg-white p-4 rounded-xl border border-slate-200 shadow-xs transition duration-200">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-black text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-200">
+                    <i class="fa-regular fa-clock mr-1"></i>${item.time}
+                  </span>
+                  <span class="text-[11px] font-semibold text-slate-400">(${item.duration})</span>
+                </div>
+                ${noteBadge}
+              </div>
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base flex items-center">
+                ${item.title} ${moveAnim}
+              </h4>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      highlightCurrentSchedule();
+    }
+
+    function highlightCurrentSchedule() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentTimeStr = `${hh}:${mm}`;
+
+      document.querySelectorAll('.card-box').forEach(box => {
+        box.classList.remove('border-2', 'border-cyan-500', 'bg-cyan-50/40', 'shadow-lg');
+        const badge = box.querySelector('.status-badge');
+        if (badge) badge.remove();
+      });
+
+      // 2026년 12월 15일 ~ 16일 실제 날짜인 경우 실시간 하이라이트
+      if (year !== 2026 || month !== 12 || (date !== 15 && date !== 16)) {
+        document.getElementById('realtimeStatusText').innerText = `스키캠프 기간(2026.12.15 ~ 12.16)에 맞춰 실시간 진행 일정이 자동으로 표시됩니다.`;
+        return;
+      }
+
+      const todayTab = date === 15 ? 1 : 2;
+      if (activeDayTab !== todayTab) {
+        document.getElementById('realtimeStatusText').innerText = `오늘(12/${date})은 ${todayTab}일차입니다. [${todayTab}일차] 탭에서 실시간 일정을 확인할 수 있습니다.`;
+        return;
+      }
+
+      document.getElementById('realtimeStatusText').innerText = `현재 시각 (${currentTimeStr}) 기준 실시간 진행 일정을 안내합니다.`;
+
+      const items = scheduleData[activeDayTab] || [];
+      let activeIndex = -1;
+      for (let i = 0; i < items.length; i++) {
+        if (currentTimeStr >= items[i].start) {
+          activeIndex = i;
+        }
+      }
+
+      if (activeIndex !== -1) {
+        const activeCard = document.getElementById(`schedule-item-${activeDayTab}-${activeIndex}`);
+        if (activeCard) {
+          const cardBox = activeCard.querySelector('.card-box');
+          if (cardBox) {
+            cardBox.classList.add('border-2', 'border-cyan-500', 'bg-cyan-50/40', 'shadow-lg');
+            const titleEl = cardBox.querySelector('h4');
+            if (titleEl && !titleEl.querySelector('.status-badge')) {
+              titleEl.insertAdjacentHTML('beforeend', ` <span class="status-badge bg-cyan-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full ml-2"><i class="fa-solid fa-signal mr-1"></i>진행 중</span>`);
+            }
+          }
+        }
+      }
+    }
+
+    function checkCurrentSchedule() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+
+      let targetDay = 1;
+      if (year === 2026 && month === 12 && date === 16) {
+        targetDay = 2;
+      }
+      switchDayTab(targetDay);
+
+      setTimeout(() => {
+        const activeCard = document.querySelector('.border-cyan-500');
+        if (activeCard) {
+          activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast("현재 진행 중인 일정으로 이동했습니다!");
+        } else {
+          showToast(`${targetDay}일차 전체 일정을 확인합니다.`);
+        }
+      }, 100);
+    }
+
+    // ================= 2. 방 배정 렌더링 & 필터 =================
+    function setRoomFilter(category, val) {
+      roomFilters[category] = val;
+      const groupId = category === 'gender' ? 'roomGenderFilterGroup' : 'roomCodeFilterGroup';
+      const groupEl = document.getElementById(groupId);
+      if (groupEl) {
+        groupEl.querySelectorAll('button').forEach(btn => {
+          if (btn.getAttribute(`data-${category}`) === val) {
+            btn.className = 'filter-btn active bg-slate-800 text-white px-3 py-1.5 rounded-lg font-medium text-xs transition';
+          } else {
+            btn.className = 'filter-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium text-xs transition';
+          }
+        });
+      }
+      filterRooms();
+    }
+
+    function clearRoomSearch() {
+      document.getElementById('roomSearchInput').value = '';
+      filterRooms();
+    }
+
+    function resetRoomFilters() {
+      document.getElementById('roomSearchInput').value = '';
+      setRoomFilter('gender', 'ALL');
+      setRoomFilter('code', 'ALL');
+    }
+
+    function filterRooms() {
+      const searchVal = document.getElementById('roomSearchInput').value.trim();
+      const clearBtn = document.getElementById('clearRoomSearchBtn');
+      if (searchVal) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const keywords = searchVal ? searchVal.split(/\s+/).filter(k => k) : [];
+
+      const filtered = roomData.filter(room => {
+        if (roomFilters.gender !== 'ALL' && room.gender !== roomFilters.gender) return false;
+        if (roomFilters.code !== 'ALL' && room.code !== roomFilters.code) return false;
+
+        if (keywords.length > 0) {
+          return keywords.some(kw => {
+            const cleanKw = kw.replace(/방$/, '').toUpperCase();
+            const matchName = room.members.some(m => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, '')));
+            const matchCode = room.code === cleanKw || room.roomName.toUpperCase().includes(kw.toUpperCase());
+            const matchComp = room.composition.includes(kw);
+            return matchName || matchCode || matchComp;
+          });
+        }
+        return true;
+      });
+
+      renderRooms(filtered, keywords);
+    }
+
+    function renderRooms(rooms, keywords = []) {
+      const container = document.getElementById('roomsContainer');
+      const noResults = document.getElementById('noRoomResults');
+      const countEl = document.getElementById('roomResultCount');
+
+      countEl.innerText = `${rooms.length}개 방`;
+
+      if (rooms.length === 0) {
+        container.classList.add('hidden');
+        noResults.classList.remove('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      noResults.classList.add('hidden');
+
+      container.innerHTML = rooms.map(room => {
+        const membersHtml = room.members.map(m => {
+          const isLeader = m === room.leader;
+          const isMatched = keywords.some(kw => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, '')));
+          const highlightClass = isMatched ? 'bg-yellow-200 text-yellow-900 px-1 rounded' : '';
+
+          if (isLeader) {
+            return `
+              <div class="flex items-center justify-between bg-amber-50 p-2.5 rounded-xl border border-amber-300 shadow-2xs">
+                <div class="flex items-center space-x-2">
+                  <div class="w-7 h-7 rounded-full bg-amber-400 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+                    <i class="fa-solid fa-crown"></i>
+                  </div>
+                  <span class="text-sm font-extrabold text-slate-900 ${highlightClass}">${m}</span>
+                </div>
+                <span class="text-[10px] font-extrabold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">방장</span>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="flex items-center space-x-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <div class="w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs text-slate-400">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <span class="text-sm font-semibold text-slate-800 ${highlightClass}">${m}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 ${room.accentBorder} shadow-sm hover:shadow-md transition duration-200 overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="p-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-black text-xl text-slate-900">${room.roomName}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full border font-bold ${room.badgeBg}">${room.genderLabel}</span>
+                  </div>
+                  <span class="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
+                    총 ${room.count}명
+                  </span>
+                </div>
+                <!-- 추가정보: 평형 및 학년 배정 구성 -->
+                <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 mt-2">
+                  <span class="bg-sky-50 text-sky-800 border border-sky-200 font-semibold px-2 py-0.5 rounded-md">
+                    <i class="fa-solid fa-house-chimney mr-1 text-sky-500"></i>${room.roomSize}
+                  </span>
+                  <span class="bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded-md">
+                    ${room.composition}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-4">
+                <p class="text-xs text-slate-400 font-semibold mb-2">배정 명단 (방장: ${room.leader})</p>
+                <div class="grid grid-cols-2 gap-2">
+                  ${membersHtml}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs">
+              <span class="text-slate-500 font-medium"><i class="fa-solid fa-crown text-amber-500 mr-1"></i>방장: <b>${room.leader}</b></span>
+              <button onclick="copyRoomInfo('${room.roomName}', '${room.roomSize}', '${room.composition}', '${room.leader}', '${room.members.join(', ')}')" class="text-sky-600 hover:text-sky-700 font-semibold flex items-center gap-1">
+                <i class="fa-regular fa-copy"></i> 명단 복사
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ================= 3. 스키 상·중·하 그룹 배치 렌더링 =================
+    function setSkillFilter(level) {
+      activeSkillFilter = level;
+      document.querySelectorAll('#skillGroupFilter button').forEach(btn => {
+        if (btn.getAttribute('data-skill') === level) {
+          btn.className = 'skill-btn active bg-slate-800 text-white px-3.5 py-1.5 rounded-lg font-medium text-xs transition';
+        } else {
+          btn.className = 'skill-btn bg-slate-100 text-slate-600 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg font-medium text-xs transition';
+        }
+      });
+      renderGroups();
+    }
+
+    function clearGroupSearch() {
+      document.getElementById('groupSearchInput').value = '';
+      renderGroups();
+    }
+
+    function renderGroups() {
+      const container = document.getElementById('groupsContainer');
+      const searchVal = document.getElementById('groupSearchInput').value.trim();
+      const clearBtn = document.getElementById('clearGroupSearchBtn');
+      if (searchVal) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const keywords = searchVal ? searchVal.split(/\s+/).filter(k => k) : [];
+
+      const filteredGroups = skiGroupData.filter(g => {
+        if (activeSkillFilter !== 'ALL' && g.level !== activeSkillFilter) return false;
+        if (keywords.length > 0) {
+          return keywords.some(kw => g.members.some(m => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, ''))));
+        }
+        return true;
+      });
+
+      if (filteredGroups.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+            <p class="text-slate-600 font-bold mb-1">검색된 학생이 없습니다</p>
+            <p class="text-xs text-slate-400">이름을 다시 확인해 주세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredGroups.map(group => {
+        const membersHtml = group.members.map(m => {
+          const isMatched = keywords.some(kw => m.replace(/\s+/g, '').includes(kw.replace(/\s+/g, '')));
+          const activeStyle = isMatched
+            ? 'bg-yellow-300 text-slate-950 border-yellow-500 font-extrabold scale-105 shadow-sm'
+            : `bg-white text-slate-800 ${group.chipBorder} font-semibold`;
+
+          return `
+            <div class="px-3.5 py-2.5 rounded-xl border ${activeStyle} text-sm flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-person-skiing text-xs opacity-50"></i>
+              <span>${m}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border ${group.themeBg} p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200/70">
+              <div class="flex items-center gap-2.5">
+                <span class="${group.badgeClass} text-sm sm:text-base font-black px-3.5 py-1 rounded-xl shadow-xs">
+                  ${group.title}
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-700 bg-white px-3 py-1 rounded-lg border border-slate-200">
+                  인원 ${group.count}명
+                </span>
+              </div>
+              <button onclick="copyGroupInfo('${group.title}', '${group.members.join(', ')}')" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
+                <i class="fa-regular fa-copy mr-1"></i>복사
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+              ${membersHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ================= 4. 모달, 이미지 저장 및 복사 유틸 =================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function downloadCapture(elementId, fileName) {
+      const area = document.getElementById(elementId);
+      showToast("이미지를 생성하는 중입니다...");
+      html2canvas(area, { scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast("이미지가 저장되었습니다!");
+      }).catch(() => {
+        showToast("이미지 저장 중 오류가 발생했습니다.");
+      });
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text);
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+      }
+      showToast(successMsg);
+    }
+
+    function copyRoomInfo(roomName, size, comp, leader, members) {
+      const text = `[2026 공현진 스키캠프 방배정]\n- 객실: ${roomName} (${size})\n- 구성: ${comp}\n- 방장: ${leader}\n- 전체명단: ${members}`;
+      copyText(text, `${roomName} 정보가 복사되었습니다!`);
+    }
+
+    function copyGroupInfo(title, members) {
+      const text = `[2026 공현진 스키캠프 강습 조]\n- 그룹: ${title}\n- 학생 명단: ${members}`;
+      copyText(text, `${title} 명단이 복사되었습니다!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    // 초기화
+    window.onload = function() {
+      renderSchedule();
+      filterRooms();
+      renderGroups();
+      setInterval(highlightCurrentSchedule, 30000);
+    };
+  </script>
+</body>
+</html>
